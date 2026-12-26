@@ -34,6 +34,14 @@ html{background:none}
 body{padding:0;gap:0;display:block}
 .page{zoom:1;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Chế độ đồng hồ để bàn tự động: mỗi lúc chỉ hiện 1 khung, giữa màn hình */
+@media screen{
+  body.kiosk{min-height:100vh;justify-content:center}
+  body.kiosk .page{display:none;transition:opacity .35s}
+  body.kiosk .page.on{display:block}
+  body.kiosk .clock .grid a{cursor:pointer}
+  body.kiosk .page:not(.clock){cursor:pointer}
+}
 </style>
 </head>
 <body>
@@ -1177,6 +1185,30 @@ for(var i=0;i<as.length;i++){as[i].classList.toggle('now',d.getFullYear()===2027
 }
 tick();setInterval(tick,1000);
 window.addEventListener('resize',fit);
+
+/* ===== Đồng hồ để bàn tự động =====
+   Mặc định hiện đồng hồ. Mỗi 60s nháy tờ lịch tháng hiện tại ~3s rồi về đồng hồ.
+   Bấm T1–T12: xem tháng đó, tạm dừng tự chuyển 15s. Bấm vào tờ lịch: về đồng hồ ngay.
+   (In A4 không bị ảnh hưởng — CSS kiosk chỉ áp dụng cho màn hình.) */
+(function(){
+  var body=document.body, clock=document.getElementById('dong-ho'), cur=clock, paused=false;
+  function monthEl(){var d=new Date();return document.getElementById('thang-'+(d.getMonth()+1))||clock;}
+  function show(el){ if(!el||cur===el)return; cur.classList.remove('on'); el.classList.add('on'); cur=el; window.scrollTo(0,0); fit(); }
+  function peek(){ if(paused||cur!==clock)return; show(monthEl()); setTimeout(function(){ if(!paused) show(clock); },3000); }
+  body.classList.add('kiosk');
+  clock.classList.add('on');
+  setInterval(peek,60000);
+  var nav=document.querySelectorAll('.clock .grid a');
+  for(var i=0;i<nav.length;i++){ (function(a){
+    a.addEventListener('click',function(e){ e.preventDefault();
+      paused=true; show(document.getElementById('thang-'+a.getAttribute('data-m')));
+      clearTimeout(a._t); a._t=setTimeout(function(){ paused=false; show(clock); },15000);
+    });
+  })(nav[i]); }
+  document.addEventListener('click',function(e){
+    if(cur!==clock && !e.target.closest('.clock')){ paused=false; show(clock); }
+  });
+})();
 </script>
 </body>
 </html>
