@@ -3,54 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EFE9DC">
 <title>Lịch để bàn 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>
-html{background:#D8D1C0}
-body{margin:0;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:24px}
-.page{width:1123px;height:794px;flex:none;zoom:var(--z,1)}
+html,body{height:100%}
+body{margin:0;background:#EFE9DC;overflow:hidden}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pages{display:none}
+.page{width:1123px;height:794px}
 .page h2{margin:0}
-
-.clock{height:auto;box-sizing:border-box;padding:28px 40px;background:#EFE9DC;color:#111;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.stage{position:fixed;inset:0;display:grid;place-items:center;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.stage:focus-visible{outline:3px solid #D23318;outline-offset:-3px}
+.view{grid-area:1/1;width:1123px;height:794px;zoom:var(--z,1);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;color:#111;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase}
+.view.on{opacity:1;visibility:visible;transition:opacity .35s ease}
+@media (prefers-reduced-motion:reduce){.view,.view.on{transition:none}}
+.red{color:#B32A12}
+.lab{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;letter-spacing:1.5px}
+.clock,.mv{box-sizing:border-box;padding:40px;background:#EFE9DC;display:flex;gap:12px}
+.clock{flex-direction:column}
 .clock .box{border:1px solid #111;box-sizing:border-box;padding:14px 18px}
 .clock .red{color:#D23318}
-.clock .lab{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;letter-spacing:1.5px}
-.clock .time{width:100%;justify-content:center;padding:18px 18px 26px;font-weight:700;font-size:360px;line-height:0.95;letter-spacing:-6px;display:flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.clock .time{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:400px;line-height:1;letter-spacing:-6px;font-variant-numeric:tabular-nums}
+.clock .t{display:flex;align-items:baseline}
 .clock .sec{font-size:84px;font-weight:600;letter-spacing:0;margin-left:22px;min-width:96px}
-.clock .today{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
-.clock .big{font-weight:600;font-size:44px;line-height:1.1}
-.clock .months{width:330px;display:flex;flex-direction:column;gap:10px}
-.clock .grid{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.clock .grid a{border:1px solid #111;color:#111;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:44px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:16px}
-.clock .grid a:hover,.clock .grid a:focus-visible{background:#111;color:#EFE9DC;outline:none}
-.clock .grid a.now{background:#D23318;border-color:#D23318;color:#fff}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.clock{display:none}}
+.clock .info{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;gap:12px}
+.clock .info .box{display:flex;flex-direction:column;gap:6px;min-width:0}
+.clock .big{font-weight:600;font-size:44px;line-height:1.15;white-space:nowrap}
+.clock .sub{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:19px;line-height:1.3;letter-spacing:.5px;margin-top:auto}
+.clock .track{display:block;height:10px;margin-top:6px;border:1px solid #111}
+.clock #bar{display:block;height:100%;width:0;background:#D23318}
+.mleft{width:250px;flex:none;display:flex;flex-direction:column;gap:12px}
+.mright{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.mtop{height:34px;box-sizing:border-box;border:1px solid #111;display:flex;align-items:center;gap:10px;padding:0 9px}
+.mtop .lab{letter-spacing:1px}
+.dots{width:108px;height:18px;background-image:radial-gradient(#111 42%,transparent 46%);background-size:9px 9px}
+.mnum{flex:1;border:1px solid #111;display:flex;flex-direction:column;justify-content:center;padding:0 16px;font-weight:700;font-size:190px;line-height:.9;letter-spacing:-4px}
+.mnum .acc{color:#D23318}
+.mbox{box-sizing:border-box;border:1px solid #111;padding:12px 16px;display:flex;flex-direction:column}
+.mbox .txt{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:15px;line-height:1.3;letter-spacing:.3px}
+.mlun{height:110px;gap:6px}
+.mname{height:132px;justify-content:space-between}
+.mname h2{margin:0;font-weight:700;font-size:38px;line-height:1.24;letter-spacing:.5px}
+.mname h2 span{display:block;font-weight:500;font-size:22px}
+.mhead{height:34px;box-sizing:border-box;border:1px solid #111;border-right:0;display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:14px;letter-spacing:1.5px}
+.mhead div{border-right:1px solid #111;display:flex;align-items:center;padding:0 9px}
+.mhead div:first-child{justify-content:center;padding:0}
+.mgrid{flex:1;min-height:0;border-top:1px solid #111;border-left:1px solid #111;display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr))}
+.mgrid>div{border-right:1px solid #111;border-bottom:1px solid #111;min-width:0}
+.wk{display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;letter-spacing:.5px}
+.out{background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.32) 0 1px,transparent 1px 8px)}
+.c{padding:7px 9px;display:flex;flex-direction:column;gap:4px}
+.c .r{display:flex;justify-content:space-between;align-items:flex-start}
+.c .n{font-weight:600;font-size:32px;line-height:1}
+.c .l{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;line-height:1.2;color:#5A554C}
+.c .l.b{font-weight:700}
+.c .e{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:12px;line-height:1.15;letter-spacing:.4px}
+.c.sun .n{color:#D23318}
+.c.off{background:#D23318;color:#fff}
+.c.off .n,.c.off .l{color:#fff}
+.c.today{background:#D23318;color:#fff;position:relative;z-index:1;box-shadow:inset 0 0 0 4px #111;animation:todayFrame 2s ease-in-out infinite}
+.c.today .n,.c.today .l{color:#fff}
+.c.today::after{content:"";position:absolute;inset:-1px;border:4px solid #D23318;pointer-events:none;animation:todayRing 2s ease-out infinite}
+@keyframes todayFrame{0%,100%{box-shadow:inset 0 0 0 4px #111}50%{box-shadow:inset 0 0 0 8px #111}}
+@keyframes todayRing{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.32);opacity:0}}
+@media (prefers-reduced-motion:reduce){.c.today,.c.today::after{animation:none}.c.today::after{display:none}}
+.mfoot{height:132px;display:flex;gap:12px}
+.mev{flex:1;min-width:0;gap:6px}
+.ev{display:flex;gap:10px}
+.ev span:first-child{width:62px;flex:none}
+.ev.none{color:#5A554C}
+.msheet{width:260px;flex:none;justify-content:space-between}
+.ticks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.ticks div{height:22px;border:1px solid #111;box-sizing:border-box}
+.ticks .past{background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.32) 0 1px,transparent 1px 8px)}
+.ticks .now{background:#D23318;border-color:#D23318}
+.lab2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:14px;letter-spacing:.5px}
 @page{size:A4 landscape;margin:0}
 @media print{
-html{background:none}
-body{padding:0;gap:0;display:block}
-.page{zoom:1;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-/* Chế độ đồng hồ để bàn tự động: mỗi lúc chỉ hiện 1 khung, giữa màn hình */
-@media screen{
-  body.kiosk{min-height:100vh;justify-content:center}
-  body.kiosk .page{display:none;transition:opacity .35s}
-  body.kiosk .page.on{display:block}
-  body.kiosk .clock .grid a{cursor:pointer}
-  body.kiosk .page:not(.clock){cursor:pointer}
+html,body{height:auto}
+body{overflow:visible;background:none}
+.stage{display:none}
+.pages{display:block}
+.page{break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
 <body>
-<header class="page clock" id="dong-ho">
-<div class="box time" role="timer" aria-label="Giờ hiện tại"><span id="hh">--</span><span class="red">:<span id="mm">--</span></span><span id="ss" class="sec">--</span></div>
-<div class="box today"><span class="lab">Hôm nay</span><span id="thu" class="big">—</span><span id="ngay" class="big red">—</span></div>
-<nav class="box months" aria-label="Tới tháng"><span class="lab">Tới tháng</span><div class="grid"><a href="#thang-1" data-m="1">T1</a><a href="#thang-2" data-m="2">T2</a><a href="#thang-3" data-m="3">T3</a><a href="#thang-4" data-m="4">T4</a><a href="#thang-5" data-m="5">T5</a><a href="#thang-6" data-m="6">T6</a><a href="#thang-7" data-m="7">T7</a><a href="#thang-8" data-m="8">T8</a><a href="#thang-9" data-m="9">T9</a><a href="#thang-10" data-m="10">T10</a><a href="#thang-11" data-m="11">T11</a><a href="#thang-12" data-m="12">T12</a></div></nav>
-</header>
-<section class="page" id="bia">
+<h1>Đồng hồ và lịch để bàn</h1>
+<button type="button" class="stage" id="stage" aria-label="Chạm để xem lịch tháng này, chạm lần nữa để về đồng hồ">
+<div class="view clock on" id="v-clock">
+<div class="box time" role="timer" aria-label="Giờ hiện tại"><span class="t"><span id="hh">--</span><span class="red">:<span id="mm">--</span></span><span id="ss" class="sec">--</span></span></div>
+<div class="info">
+<div class="box"><span class="lab">Hôm nay</span><span id="thu" class="big">—</span><span id="ngay" class="big red">—</span></div>
+<div class="box"><span class="lab">Âm lịch</span><span id="am" class="big">—</span><span class="sub"><span id="am-thang"></span><br><span id="am-nam"></span></span></div>
+<div class="box"><span class="lab">Trong năm</span><span id="tuan" class="big">—</span><span class="sub"><span id="doy"></span><span class="track" aria-hidden="true"><span id="bar"></span></span></span></div>
+<div class="box"><span class="lab">Ngày lễ sắp tới</span><span id="le-big" class="big red">—</span><span class="sub"><span id="le-ten"></span><br><span id="le-ngay"></span></span></div>
+</div>
+</div>
+<div class="view" id="v-cover">
+<div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
+  <div style="width: 340px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 64px; border: 1px solid #111111; display: flex; flex-direction: row; align-items: stretch">
+      <div aria-hidden="true" style="width: 150px; margin: 9px; background-image: radial-gradient(#111111 42%, transparent 46%); background-size: 9px 9px"></div>
+      <div style="display: flex; flex-direction: column; justify-content: center; gap: 2px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1px; line-height: 1.2">
+        <span id="cv-days">365 ngày</span>
+        <span id="cv-weeks">52 tuần</span>
+        <span>12 tờ</span>
+      </div>
+    </div>
+    <div style="flex: 1; border: 1px solid #111111; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; font-weight: 700; font-size: 280px; line-height: 0.88; letter-spacing: -6px">
+      <span id="cv-y1">20</span>
+      <span id="cv-y2" style="color: #D23318">27</span>
+    </div>
+    <div style="height: 110px; border: 1px solid #111111; box-sizing: border-box; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between">
+      <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Năm âm lịch</span>
+      <span style="font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: 1px" id="cv-canchi">Đinh Mùi</span>
+    </div>
+  </div>
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 150px; display: flex; flex-direction: row; gap: 12px">
+      <div style="flex: 1; border: 1px solid #111111; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Tháng 1 — Tháng 12</span>
+        <div style="margin: 0; font-weight: 700; font-size: 68px; line-height: 1; letter-spacing: 1px">Lịch để bàn</div>
+      </div>
+      <div style="width: 190px; background: #D23318; color: #FFFFFF; box-sizing: border-box; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px" id="cv-tetname">Tết Đinh Mùi</span>
+        <span style="font-weight: 700; font-size: 56px; line-height: 1" id="cv-tet">06.02</span>
+      </div>
+    </div>
+    <div style="flex: 1; min-height: 0; border: 1px solid #D23318; overflow: hidden">
+      <svg role="img" aria-label="Dãy núi và mặt trời đỏ" viewBox="0 0 700 330" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 100%">
+        <defs>
+          <pattern id="hatchLive" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#111111" stroke-width="1.2"></line>
+          </pattern>
+        </defs>
+        <circle cx="505" cy="118" r="58" fill="#D23318"></circle>
+        <path d="M0 232 L90 150 L150 198 L250 96 L340 190 L400 150 L470 214 L560 132 L640 196 L700 160 L700 262 L0 262 Z" fill="#EFE9DC" stroke="#111111" stroke-width="1.5"></path>
+        <path d="M250 96 L340 190 L300 190 L262 150 L236 176 L214 134 Z" fill="url(#hatchLive)"></path>
+        <path d="M560 132 L640 196 L604 196 L574 166 L552 186 L536 156 Z" fill="url(#hatchLive)"></path>
+        <path d="M90 150 L150 198 L122 198 L100 178 L82 192 L70 168 Z" fill="url(#hatchLive)"></path>
+        <path d="M0 262 L700 262 L700 330 L0 330 Z" fill="#111111"></path>
+        <path d="M0 280 L700 280 M0 296 L700 296 M0 312 L700 312" stroke="#EFE9DC" stroke-width="1" stroke-dasharray="14 10"></path>
+        <path d="M40 60 L64 60 M52 74 L84 74 M610 52 L650 52 M628 66 L668 66" stroke="#111111" stroke-width="1.5"></path>
+        <path d="M150 262 L150 244 L160 236 L170 244 L170 262 M176 262 L176 240 L186 232 L196 240 L196 262 M202 262 L202 246 L212 238 L222 246 L222 262" fill="none" stroke="#111111" stroke-width="1.5"></path>
+        <rect x="181" y="246" width="10" height="16" fill="#D23318"></rect>
+      </svg>
+    </div>
+    <div style="height: 200px; display: flex; flex-direction: row; gap: 12px">
+      <div style="flex: 1; border: 1px solid #111111; box-sizing: border-box; padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Số ngày mỗi tháng</span>
+        <div style="flex: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; border-bottom: 1px dashed #111111; font-size: 14px; font-weight: 500; text-align: center">
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div id="cv-feb" style="color: #B32A12">28</div><div id="cv-febbar" style="height: 56px; background: #D23318"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>30</div><div style="height: 84px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>30</div><div style="height: 84px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>30</div><div style="height: 84px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>30</div><div style="height: 84px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+          <div><div>31</div><div style="height: 98px; border: 1px solid #111111; border-bottom: 0; background-image: repeating-linear-gradient(45deg, #111111 0 1px, transparent 1px 6px)"></div></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; text-align: center">
+          <span>T1</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>T8</span><span>T9</span><span>T10</span><span>T11</span><span>T12</span>
+        </div>
+      </div>
+      <div style="width: 190px; border: 1px solid #111111; box-sizing: border-box; padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Bắt đầu</span>
+        <span style="font-weight: 600; font-size: 30px; line-height: 1.1" id="cv-start">Thứ Sáu<br>01.01.2027</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="view mv" id="v-month"></div>
+</button>
+<div class="pages">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
   <div style="width: 340px; display: flex; flex-direction: column; gap: 12px">
     <div style="height: 64px; border: 1px solid #111111; display: flex; flex-direction: row; align-items: stretch">
@@ -74,7 +210,7 @@ body{padding:0;gap:0;display:block}
     <div style="height: 150px; display: flex; flex-direction: row; gap: 12px">
       <div style="flex: 1; border: 1px solid #111111; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between">
         <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Tháng 1 — Tháng 12</span>
-        <h1 style="margin: 0; font-weight: 700; font-size: 68px; line-height: 1; letter-spacing: 1px">Lịch để bàn</h1>
+        <h2 style="margin: 0; font-weight: 700; font-size: 68px; line-height: 1; letter-spacing: 1px">Lịch để bàn</h2>
       </div>
       <div style="width: 190px; background: #D23318; color: #FFFFFF; box-sizing: border-box; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between">
         <span style="font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 1.5px">Tết Đinh Mùi</span>
@@ -129,7 +265,7 @@ body{padding:0;gap:0;display:block}
   </div>
 </div>
 </section>
-<section class="page" id="thang-1">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -215,7 +351,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-2">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -293,7 +429,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-3">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -379,7 +515,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-4">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -465,7 +601,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-5">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -559,7 +695,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-6">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -645,7 +781,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-7">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -731,7 +867,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-8">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -825,7 +961,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-9">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -911,7 +1047,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-10">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -997,7 +1133,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-11">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -1083,7 +1219,7 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
-<section class="page" id="thang-12">
+<section class="page">
 <div style="width: 1123px; height: 794px; box-sizing: border-box; padding: 40px; background: #EFE9DC; color: #111111; font-family: 'Oswald', 'Arial Narrow', sans-serif; display: flex; flex-direction: row; gap: 12px; text-transform: uppercase">
 <div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 12px">
 <div style="height: 34px; box-sizing: border-box; border: 1px solid #111111; display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 0 9px">
@@ -1169,46 +1305,105 @@ body{padding:0;gap:0;display:block}
 </div>
 </div>
 </section>
+</div>
 <script>
-function fit(){document.documentElement.style.setProperty('--z',Math.min(1,(window.innerWidth-32)/1123));}
-fit();
+var TZ=7,PI=Math.PI,INT=Math.floor;
+function jd(d,m,y){var a=INT((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+INT((153*mm+2)/5)+365*yy+INT(yy/4)-INT(yy/100)+INT(yy/400)-32045;}
+function newMoon(k){var T=k/1236.85,T2=T*T,T3=T2*T,dr=PI/180;
+var J=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;
+J+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);
+var M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mp=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
+var C=(0.1734-0.000393*T)*Math.sin(M*dr)+0.0021*Math.sin(2*dr*M);
+C=C-0.4068*Math.sin(Mp*dr)+0.0161*Math.sin(dr*2*Mp);C-=0.0004*Math.sin(dr*3*Mp);
+C=C+0.0104*Math.sin(dr*2*F)-0.0051*Math.sin(dr*(M+Mp));
+C=C-0.0074*Math.sin(dr*(M-Mp))+0.0004*Math.sin(dr*(2*F+M));
+C=C-0.0004*Math.sin(dr*(2*F-M))-0.0006*Math.sin(dr*(2*F+Mp));
+C=C+0.0010*Math.sin(dr*(2*F-Mp))+0.0005*Math.sin(dr*(2*Mp+M));
+var dt=-0.000278+0.000265*T+0.000262*T2;return INT(J+C-dt+0.5+TZ/24);}
+function sunLong(j){var T=(j-2451545.5-TZ/24)/36525,T2=T*T,dr=PI/180;
+var M=357.52910+35999.05030*T-0.0001559*T2-0.00000048*T*T2,L0=280.46645+36000.76983*T+0.0003032*T2;
+var DL=(1.914600-0.004817*T-0.000014*T2)*Math.sin(dr*M)+(0.019993-0.000101*T)*Math.sin(dr*2*M)+0.000290*Math.sin(dr*3*M);
+var L=(L0+DL)*dr;L-=PI*2*INT(L/(PI*2));return INT(L/PI*6);}
+function month11(y){var off=jd(31,12,y)-2415021,k=INT(off/29.530588853),nm=newMoon(k);if(sunLong(nm)>=9)nm=newMoon(k-1);return nm;}
+function leapOff(a11){var k=INT((a11-2415021.076998695)/29.530588853+0.5),last,i=1,arc=sunLong(newMoon(k+i));
+do{last=arc;i++;arc=sunLong(newMoon(k+i));}while(arc!==last&&i<14);return i-1;}
+function s2l(d,m,y){var n=jd(d,m,y),k=INT((n-2415021.076998695)/29.530588853),ms=newMoon(k+1);if(ms>n)ms=newMoon(k);
+var a11=month11(y),b11=a11,ly;if(a11>=ms){ly=y;a11=month11(y-1);}else{ly=y+1;b11=month11(y+1);}
+var ld=n-ms+1,diff=INT((ms-a11)/29),leap=0,lm=diff+11;
+if(b11-a11>365){var lo=leapOff(a11);if(diff>=lo){lm=diff+10;if(diff===lo)leap=1;}}
+if(lm>12)lm-=12;if(lm>=11&&diff<4)ly-=1;return [ld,lm,ly,leap];}
 var THU=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+var LM=['Giêng','Hai','Ba','Tư','Năm','Sáu','Bảy','Tám','Chín','Mười','Mười Một','Chạp'];
+var CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'],CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+var LE_DUONG={'1.1':'Tết Dương lịch','30.4':'Giải phóng miền Nam','1.5':'Quốc tế Lao động','2.9':'Quốc khánh'};
+var LE_AM={'1.1':'Tết Nguyên đán','10.3':'Giỗ Tổ Hùng Vương'};
 function p2(n){return (n<10?'0':'')+n;}
-function tick(){var d=new Date();
-document.getElementById('hh').textContent=p2(d.getHours());
-document.getElementById('mm').textContent=p2(d.getMinutes());
-document.getElementById('ss').textContent=p2(d.getSeconds());
-document.getElementById('thu').textContent=THU[d.getDay()];
-document.getElementById('ngay').textContent=p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();
-var as=document.querySelectorAll('.clock .grid a');
-for(var i=0;i<as.length;i++){as[i].classList.toggle('now',d.getFullYear()===2027&&+as[i].getAttribute('data-m')===d.getMonth()+1);}
-}
-tick();setInterval(tick,1000);
-window.addEventListener('resize',fit);
+function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var wd=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-wd);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7);}
+function nextLe(d){for(var i=0;i<400;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i),dd=x.getDate(),mm=x.getMonth()+1,l=s2l(dd,mm,x.getFullYear());
+var name=LE_DUONG[dd+'.'+mm]||(l[3]?null:LE_AM[l[0]+'.'+l[1]]);if(name)return [i,name,p2(dd)+'.'+p2(mm)];}return null;}
+function dayInfo(d){var y=d.getFullYear(),l=s2l(d.getDate(),d.getMonth()+1,y);
+var doy=Math.round((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,1))/864e5)+1,diy=((y%4===0&&y%100!==0)||y%400===0)?366:365,le=nextLe(d);
+return {thu:THU[d.getDay()],ngay:p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+y,
+am:p2(l[0])+'.'+p2(l[1]),amThang:'Tháng '+LM[l[1]-1]+(l[3]?' nhuận':''),amNam:'Năm '+CAN[(l[2]+6)%10]+' '+CHI[(l[2]+8)%12],
+tuan:'Tuần '+p2(isoWeek(d)),doy:'Ngày '+doy+' / '+diy,pct:(doy/diy*100).toFixed(1)+'%',
+leBig:le?(le[0]===0?'Hôm nay':'Còn '+le[0]+' ngày'):'—',leTen:le?le[1]:'',leNgay:le?le[2]:''};}
+var lastDay='';
+function tick(){var d=new Date(),g=function(i){return document.getElementById(i);};
+g('hh').textContent=p2(d.getHours());g('mm').textContent=p2(d.getMinutes());g('ss').textContent=p2(d.getSeconds());
+var key=d.toDateString();if(key===lastDay)return;lastDay=key;var v=dayInfo(d);
+g('thu').textContent=v.thu;g('ngay').textContent=v.ngay;g('am').textContent=v.am;g('am-thang').textContent=v.amThang;g('am-nam').textContent=v.amNam;
+g('tuan').textContent=v.tuan;g('doy').textContent=v.doy;g('bar').style.width=v.pct;
+g('le-big').textContent=v.leBig;g('le-ten').textContent=v.leTen;g('le-ngay').textContent=v.leNgay;}
+var VN=['Một','Hai','Ba','Tư','Năm','Sáu','Bảy','Tám','Chín','Mười','Mười Một','Mười Hai'];
+var EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var SOLAR={'8.3':'Quốc tế Phụ nữ','1.6':'Quốc tế Thiếu nhi','20.10':'Phụ nữ Việt Nam','20.11':'Nhà giáo Việt Nam','25.12':'Giáng sinh'};
+var LUNAR_OFF={'1.1':'Mùng 1 Tết','2.1':'Mùng 2 Tết','3.1':'Mùng 3 Tết','10.3':'Giỗ Tổ Hùng Vương'};
+var LUNAR={'23.12':'Ông Công Ông Táo','15.1':'Rằm tháng Giêng','15.4':'Phật Đản','5.5':'Tết Đoan Ngọ','15.7':'Vu Lan','15.8':'Tết Trung thu'};
+function canchi(y){return CAN[(y+6)%10]+' '+CHI[(y+8)%12];}
+function monthHTML(y,m,td){
+var first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7,rows=Math.ceil((off+nd)/7),cells='',ev=[],starts=[],r,c;
+for(r=0;r<rows;r++){var mon=new Date(y,m-1,1+r*7-off);cells+='<div class="wk">W'+p2(isoWeek(mon))+'</div>';
+for(c=0;c<7;c++){var d=new Date(y,m-1,1+r*7-off+c);if(d.getMonth()!==m-1){cells+='<div class="out" aria-hidden="true"></div>';continue;}
+var dd=d.getDate(),l=s2l(dd,m,y),nx=new Date(y,m-1,dd+1),ln=s2l(nx.getDate(),nx.getMonth()+1,nx.getFullYear());
+var eve=l[1]===12&&ln[0]===1&&ln[1]===1,offn=LE_DUONG[dd+'.'+m]||(l[3]?null:LUNAR_OFF[l[0]+'.'+l[1]]);
+var name=offn||SOLAR[dd+'.'+m]||(l[3]?null:LUNAR[l[0]+'.'+l[1]])||(eve?'Giao thừa':null);
+if(name)ev.push([dd,name,!!offn]);if(l[0]===1)starts.push([dd,l[1],l[2],l[3]]);
+var cls='c'+(offn?' off':'')+(c===6?' sun':'')+(dd===td?' today':'');
+cells+='<div class="'+cls+'"><div class="r"><span class="n">'+dd+'</span><span class="l'+((l[0]===1||l[0]===15)?' b':'')+'">'+((l[0]===1||dd===1)?l[0]+'/'+l[1]:l[0])+'</span></div>'+(name?'<span class="e">'+name+'</span>':'')+'</div>';}}
+var tet=ev.filter(function(e){return e[1].indexOf('Mùng')===0;}),evh='';
+ev.forEach(function(e){var a,b;if(tet.indexOf(e)>=0){if(e!==tet[0])return;a=p2(tet[0][0])+'–'+p2(tet[tet.length-1][0])+'.'+p2(m);b='Tết Nguyên đán';}else{a=p2(e[0])+'.'+p2(m);b=e[1];}
+evh+='<div class="ev'+(e[2]?' red':'')+'"><span>'+a+'</span><span>'+b+'</span></div>';});
+if(!evh)evh='<div class="ev none">Không có ngày lễ</div>';
+var ly1=s2l(1,m,y)[2],ly2=s2l(nd,m,y)[2],lun='';
+starts.forEach(function(s){lun+='<div>'+p2(s[0])+'.'+p2(m)+' — Mùng 1 tháng '+LM[s[1]-1]+(s[3]?' nhuận':'')+'</div>';});
+if(ly1!==ly2){var t=starts.filter(function(s){return s[1]===1;})[0];lun+='<div class="red">Năm '+canchi(ly2)+' từ '+p2(t[0])+'.'+p2(m)+'</div>';}else lun+='<div>Năm '+canchi(ly2)+'</div>';
+var ticks='',i;for(i=1;i<=12;i++)ticks+='<div class="'+(i===m?'now':(i<m?'past':''))+'"></div>';
+var w1=isoWeek(new Date(y,m-1,1-off)),w2=isoWeek(new Date(y,m-1,1+(rows-1)*7-off)),doy=Math.round((Date.UTC(y,m-1,1)-Date.UTC(y,0,1))/864e5);
+var wd='';['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','CN'].forEach(function(t,k){wd+='<div'+(k===6?' class="red"':'')+'>'+t+'</div>';});
+return '<div class="mleft"><div class="mtop"><div class="dots" aria-hidden="true"></div><span class="lab">Lịch để bàn '+y+'</span></div>'+
+'<div class="mnum"><span>'+p2(m)+'</span><span class="acc">'+p2(y%100)+'</span></div>'+
+'<div class="mbox mlun"><span class="lab">Âm lịch</span><div class="txt">'+lun+'</div></div>'+
+'<div class="mbox mname"><span class="lab">'+EN[m-1]+' · '+nd+' ngày</span><h2><span>Tháng</span>'+VN[m-1]+'</h2></div></div>'+
+'<div class="mright"><div class="mhead"><div>Tuần</div>'+wd+'</div><div class="mgrid" style="grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+cells+'</div>'+
+'<div class="mfoot"><div class="mbox mev"><span class="lab">Trong tháng</span><div class="txt">'+evh+'</div></div>'+
+'<div class="mbox msheet"><span class="lab">Tờ '+p2(m)+' / 12</span><div class="ticks" aria-hidden="true">'+ticks+'</div><span class="lab2">W'+p2(w1)+'–W'+p2(w2)+' · đã qua '+doy+' ngày</span></div></div></div>';}
+function fillCover(y){var g=function(i){return document.getElementById(i);},leap=(y%4===0&&y%100!==0)||y%400===0,x,l,tet='';
+for(var i=15;i<60;i++){x=new Date(y,0,i);l=s2l(x.getDate(),x.getMonth()+1,y);if(l[0]===1&&l[1]===1&&!l[3]){tet=p2(x.getDate())+'.'+p2(x.getMonth()+1);break;}}
+g('cv-days').textContent=(leap?366:365)+' ngày';g('cv-weeks').textContent=isoWeek(new Date(y,11,28))+' tuần';
+g('cv-y1').textContent=p2(INT(y/100));g('cv-y2').textContent=p2(y%100);g('cv-canchi').textContent=canchi(y);g('cv-tetname').textContent='Tết '+canchi(y);g('cv-tet').textContent=tet;
+g('cv-feb').textContent=leap?29:28;g('cv-febbar').style.height=(leap?70:56)+'px';
+g('cv-start').innerHTML=THU[new Date(y,0,1).getDay()]+'<br>01.01.'+y;}
+var state='clock',timers=[];
+function show(v){state=v;['clock','cover','month'].forEach(function(n){document.getElementById('v-'+n).classList.toggle('on',n===v);});}
+function later(f,ms){timers.push(setTimeout(f,ms));}
+function tap(){timers.forEach(clearTimeout);timers=[];
+if(state==='clock'){var d=new Date();fillCover(d.getFullYear());document.getElementById('v-month').innerHTML=monthHTML(d.getFullYear(),d.getMonth()+1,d.getDate());
+show('cover');later(function(){show('month');later(function(){show('clock');},60000);},2000);}
+else show('clock');}
+function fit(){document.documentElement.style.setProperty('--z',Math.min(window.innerWidth/1123,window.innerHeight/794));}
 
-/* ===== Đồng hồ để bàn tự động =====
-   Mặc định hiện đồng hồ. Mỗi 60s nháy tờ lịch tháng hiện tại ~3s rồi về đồng hồ.
-   Bấm T1–T12: xem tháng đó, tạm dừng tự chuyển 15s. Bấm vào tờ lịch: về đồng hồ ngay.
-   (In A4 không bị ảnh hưởng — CSS kiosk chỉ áp dụng cho màn hình.) */
-(function(){
-  var body=document.body, clock=document.getElementById('dong-ho'), cur=clock, paused=false;
-  function monthEl(){var d=new Date();return document.getElementById('thang-'+(d.getMonth()+1))||clock;}
-  function show(el){ if(!el||cur===el)return; cur.classList.remove('on'); el.classList.add('on'); cur=el; window.scrollTo(0,0); fit(); }
-  function peek(){ if(paused||cur!==clock)return; show(monthEl()); setTimeout(function(){ if(!paused) show(clock); },3000); }
-  body.classList.add('kiosk');
-  clock.classList.add('on');
-  setInterval(peek,60000);
-  var nav=document.querySelectorAll('.clock .grid a');
-  for(var i=0;i<nav.length;i++){ (function(a){
-    a.addEventListener('click',function(e){ e.preventDefault();
-      paused=true; show(document.getElementById('thang-'+a.getAttribute('data-m')));
-      clearTimeout(a._t); a._t=setTimeout(function(){ paused=false; show(clock); },15000);
-    });
-  })(nav[i]); }
-  document.addEventListener('click',function(e){
-    if(cur!==clock && !e.target.closest('.clock')){ paused=false; show(clock); }
-  });
-})();
+fit();window.addEventListener('resize',fit);tick();setInterval(tick,1000);
+document.getElementById('stage').addEventListener('click',tap);
 </script>
 </body>
 </html>
