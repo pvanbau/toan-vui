@@ -12,12 +12,12 @@ body{margin:0;padding:24px 16px;display:flex;flex-direction:column;align-items:c
 .page{width:1123px;height:794px;flex:none;zoom:var(--z,1)}
 .page h2{margin:0}
 
-.clock{height:auto;box-sizing:border-box;padding:28px 40px;background:#EFE9DC;color:#111;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;display:flex;gap:12px;align-items:stretch}
+.clock{height:auto;box-sizing:border-box;padding:28px 40px;background:#EFE9DC;color:#111;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
 .clock .box{border:1px solid #111;box-sizing:border-box;padding:14px 18px}
 .clock .red{color:#D23318}
 .clock .lab{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;letter-spacing:1.5px}
-.clock .time{font-weight:700;font-size:132px;line-height:1;letter-spacing:-2px;display:flex;align-items:baseline;font-variant-numeric:tabular-nums}
-.clock .sec{font-size:40px;font-weight:600;letter-spacing:0;margin-left:14px;min-width:48px}
+.clock .time{width:100%;justify-content:center;padding:18px 18px 26px;font-weight:700;font-size:360px;line-height:0.95;letter-spacing:-6px;display:flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.clock .sec{font-size:84px;font-weight:600;letter-spacing:0;margin-left:22px;min-width:96px}
 .clock .today{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .clock .big{font-weight:600;font-size:44px;line-height:1.1}
 .clock .months{width:330px;display:flex;flex-direction:column;gap:10px}
