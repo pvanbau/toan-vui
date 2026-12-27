@@ -1428,22 +1428,23 @@ var idx=st.o[st.i],n=st.i+1;st.i++;try{localStorage.setItem('ldb-phrases',JSON.s
 var builtDay='';
 function buildMonth(){var d=new Date(),key=d.toDateString();if(key===builtDay)return;builtDay=key;
 document.getElementById('v-month').innerHTML=monthHTML(d.getFullYear(),d.getMonth()+1,d.getDate());}
-function peekMonth(){if(busy||state!=='clock')return;busy=true;buildMonth();show('month');hideTimer=setTimeout(toClock,5000);}
-function peekPhrase(){if(busy||state!=='clock')return;busy=true;var r=nextPhrase(),ph=r[0],g=function(i){return document.getElementById(i);};
+function renderPhrase(){var r=nextPhrase(),ph=r[0],g=function(i){return document.getElementById(i);};
 g('ph-en').textContent=ph[0];g('ph-en').className='en'+(ph[0].length>26?' long':'');g('ph-vi').textContent=ph[1];g('ph-no').textContent=('000'+r[1]).slice(-4);
 var b=g('ph-bar');if(b){b.classList.remove('run');void b.offsetWidth;b.classList.add('run');}
-show('phrase');speak(ph[0]);hideTimer=setTimeout(toClock,10000);}
+show('phrase');speak(ph[0]);}
+// Chu kỳ mỗi phút: lịch 5s -> đọc 1 câu giữ 10s -> về đồng hồ
+function cycle(){if(busy||state!=='clock')return;busy=true;buildMonth();show('month');
+hideTimer=setTimeout(function(){renderPhrase();hideTimer=setTimeout(toClock,10000);},5000);}
 // Chạm: ở đồng hồ -> xem lịch (giữ tới khi chạm lại); đang xem -> về đồng hồ ngay
 function tap(){unlockVoice();if(state==='clock'){busy=true;clearTimeout(hideTimer);buildMonth();show('month');}else toClock();}
 function fit(){document.documentElement.style.setProperty('--z',Math.min(window.innerWidth/1123,window.innerHeight/794));}
 
 fit();window.addEventListener('resize',fit);tick();buildMonth();
 document.getElementById('stage').addEventListener('click',tap);
-// MỘT bộ đếm giây duy nhất: cập nhật giờ + lịch trình tự động, không đè nhau
-var secs=0;
-setInterval(function(){tick();secs++;
-if(secs%300===0)peekPhrase();      // mỗi 5 phút: hiện + đọc 1 câu (~10s)
-else if(secs%60===0)peekMonth();   // mỗi 1 phút: nháy lịch 5s
+// MỘT bộ đếm giây duy nhất: cập nhật giờ + mỗi phút đúng giây 45 thì chạy chu kỳ
+var lastTrig=-1;
+setInterval(function(){tick();var d=new Date();
+if(d.getSeconds()===45){var m=d.getHours()*60+d.getMinutes();if(m!==lastTrig){lastTrig=m;cycle();}}
 },1000);
 </script>
 <style>/* nhẹ hơn: ô hôm nay để khung đỏ tĩnh, bỏ nhấp nháy */
