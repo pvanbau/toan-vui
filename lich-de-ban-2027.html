@@ -16,7 +16,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pages{display:none}
 .page{width:1123px;height:794px}
 .page h2{margin:0}
-.stage{position:fixed;inset:0;display:grid;place-items:center;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.stage{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;display:grid;place-items:center;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
 .stage:focus-visible{outline:3px solid #D23318;outline-offset:-3px}
 .view{grid-area:1/1;width:1123px;height:794px;zoom:var(--z,1);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;color:#111;font-family:'Oswald','Arial Narrow',sans-serif;text-transform:uppercase}
 .view.on{opacity:1;visibility:visible;transition:opacity .35s ease}
@@ -83,7 +83,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .c.off .n,.c.off .l{color:#fff}
 .c.today{background:#D23318;color:#fff;position:relative;z-index:1;box-shadow:inset 0 0 0 4px #111;animation:todayFrame 2s ease-in-out infinite}
 .c.today .n,.c.today .l{color:#fff}
-.c.today::after{content:"";position:absolute;inset:-1px;border:4px solid #D23318;pointer-events:none;animation:todayRing 2s ease-out infinite}
+.c.today::after{content:"";position:absolute;top:-1px;right:-1px;bottom:-1px;left:-1px;inset:-1px;border:4px solid #D23318;pointer-events:none;animation:todayRing 2s ease-out infinite}
 @keyframes todayFrame{0%,100%{box-shadow:inset 0 0 0 4px #111}50%{box-shadow:inset 0 0 0 8px #111}}
 @keyframes todayRing{0%{transform:scale(1);opacity:.9}80%,100%{transform:scale(1.32);opacity:0}}
 @media (prefers-reduced-motion:reduce){.c.today,.c.today::after{animation:none}.c.today::after{display:none}}
@@ -1438,6 +1438,56 @@ function fit(){document.documentElement.style.setProperty('--z',Math.min(window.
 fit();window.addEventListener('resize',fit);tick();setInterval(tick,1000);
 document.getElementById('stage').addEventListener('click',tap);
 setInterval(showPhrase,120000);
+</script>
+<script>
+/* Tương thích iPad/iPhone cũ (iOS 12): flexbox 'gap' chưa hỗ trợ -> chuyển thành lề.
+   Chỉ chạy khi trình duyệt KHÔNG hỗ trợ flex-gap; máy mới không bị ảnh hưởng. */
+(function(){
+  function supportsFlexGap(){
+    var f=document.createElement('div');
+    f.style.display='flex';f.style.flexDirection='column';f.style.gap='1px';
+    f.appendChild(document.createElement('div'));f.appendChild(document.createElement('div'));
+    document.body.appendChild(f);
+    var ok=f.scrollHeight===1;document.body.removeChild(f);return ok;
+  }
+  if(supportsFlexGap())return;
+  document.documentElement.className+=' no-flexgap';
+  function px(v){v=parseFloat(v);return (v>0)?v:0;}
+  // gom gap khai báo trong <style>
+  var ruleGaps=[];
+  for(var s=0;s<document.styleSheets.length;s++){
+    var rs;try{rs=document.styleSheets[s].cssRules;}catch(e){continue;}
+    if(!rs)continue;
+    for(var r=0;r<rs.length;r++){var st=rs[r].style;if(!st||!rs[r].selectorText)continue;
+      var rg=px(st.rowGap||st.gap),cg=px(st.columnGap||st.gap);
+      if(rg||cg)ruleGaps.push({sel:rs[r].selectorText,rg:rg,cg:cg});}
+  }
+  function gapFor(el){
+    var rg=px(el.style.rowGap||el.style.gap),cg=px(el.style.columnGap||el.style.gap);
+    if(rg||cg)return [rg,cg];
+    for(var i=0;i<ruleGaps.length;i++){try{if(el.matches(ruleGaps[i].sel))return [ruleGaps[i].rg,ruleGaps[i].cg];}catch(e){}}
+    return [0,0];
+  }
+  function applyGap(el){
+    if(el.nodeType!==1)return;
+    var cs=window.getComputedStyle(el),disp=cs.display;
+    if(disp!=='flex'&&disp!=='inline-flex')return;
+    var g=gapFor(el),col=cs.flexDirection.indexOf('column')===0,v=col?g[0]:g[1];
+    if(!v)return;
+    var k=el.children;
+    for(var i=1;i<k.length;i++){k[i].style[col?'marginTop':'marginLeft']=v+'px';}
+  }
+  function applyIn(root){
+    if(!root)return;
+    if(root.nodeType===1)applyGap(root);
+    var els=root.querySelectorAll?root.querySelectorAll('*'):[];
+    for(var i=0;i<els.length;i++)applyGap(els[i]);
+  }
+  applyIn(document.body);
+  // khung tháng dựng lại mỗi lần chạm -> vá lại
+  var mv=document.getElementById('v-month');
+  if(mv&&window.MutationObserver){new MutationObserver(function(){applyIn(mv);}).observe(mv,{childList:true});}
+})();
 </script>
 </body>
 </html>
