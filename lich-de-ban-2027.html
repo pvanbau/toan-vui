@@ -1416,29 +1416,38 @@ g('cv-days').textContent=(leap?366:365)+' ngày';g('cv-weeks').textContent=isoWe
 g('cv-y1').textContent=p2(INT(y/100));g('cv-y2').textContent=p2(y%100);g('cv-canchi').textContent=canchi(y);g('cv-tetname').textContent='Tết '+canchi(y);g('cv-tet').textContent=tet;
 g('cv-feb').textContent=leap?29:28;g('cv-febbar').style.height=(leap?70:56)+'px';
 g('cv-start').innerHTML=THU[new Date(y,0,1).getDay()]+'<br>01.01.'+y;}
-var state='clock',timers=[];
+var state='clock',hideTimer=null,busy=false,spoke=false;
 function show(v){state=v;['clock','cover','month','phrase'].forEach(function(n){document.getElementById('v-'+n).classList.toggle('on',n===v);});}
-function later(f,ms){timers.push(setTimeout(f,ms));}
-var ORDER=null,spoke=false;
+function toClock(){busy=false;clearTimeout(hideTimer);try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}show('clock');}
 function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u);}catch(e){}}
 function unlockVoice(){if(spoke)return;spoke=true;try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 function nextPhrase(){var st={};try{st=JSON.parse(localStorage.getItem('ldb-phrases')||'{}');}catch(e){}
 if(!st.o||st.o.length!==PHRASES.length||st.i>=st.o.length){st={o:PHRASES.map(function(_,i){return i;}),i:0};for(var k=st.o.length-1;k>0;k--){var j=INT(Math.random()*(k+1)),t=st.o[k];st.o[k]=st.o[j];st.o[j]=t;}}
 var idx=st.o[st.i],n=st.i+1;st.i++;try{localStorage.setItem('ldb-phrases',JSON.stringify(st));}catch(e){}return [PHRASES[idx],n];}
-function showPhrase(){if(state!=='clock')return;var r=nextPhrase(),ph=r[0],g=function(i){return document.getElementById(i);};
+// Dựng khung tháng SẴN 1 lần/ngày -> chuyển màn hình tức thì, không tính lại âm lịch mỗi lần
+var builtDay='';
+function buildMonth(){var d=new Date(),key=d.toDateString();if(key===builtDay)return;builtDay=key;
+document.getElementById('v-month').innerHTML=monthHTML(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function peekMonth(){if(busy||state!=='clock')return;busy=true;buildMonth();show('month');hideTimer=setTimeout(toClock,5000);}
+function peekPhrase(){if(busy||state!=='clock')return;busy=true;var r=nextPhrase(),ph=r[0],g=function(i){return document.getElementById(i);};
 g('ph-en').textContent=ph[0];g('ph-en').className='en'+(ph[0].length>26?' long':'');g('ph-vi').textContent=ph[1];g('ph-no').textContent=('000'+r[1]).slice(-4);
-var b=g('ph-bar');b.classList.remove('run');void b.offsetWidth;b.classList.add('run');
-show('phrase');speak(ph[0]);later(function(){show('clock');},10000);}
-function tap(){unlockVoice();timers.forEach(clearTimeout);timers=[];
-if(state==='clock'){var d=new Date();fillCover(d.getFullYear());document.getElementById('v-month').innerHTML=monthHTML(d.getFullYear(),d.getMonth()+1,d.getDate());
-show('cover');later(function(){show('month');later(function(){show('clock');},60000);},2000);}
-else{try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}show('clock');}}
+var b=g('ph-bar');if(b){b.classList.remove('run');void b.offsetWidth;b.classList.add('run');}
+show('phrase');speak(ph[0]);hideTimer=setTimeout(toClock,10000);}
+// Chạm: ở đồng hồ -> xem lịch (giữ tới khi chạm lại); đang xem -> về đồng hồ ngay
+function tap(){unlockVoice();if(state==='clock'){busy=true;clearTimeout(hideTimer);buildMonth();show('month');}else toClock();}
 function fit(){document.documentElement.style.setProperty('--z',Math.min(window.innerWidth/1123,window.innerHeight/794));}
 
-fit();window.addEventListener('resize',fit);tick();setInterval(tick,1000);
+fit();window.addEventListener('resize',fit);tick();buildMonth();
 document.getElementById('stage').addEventListener('click',tap);
-setInterval(showPhrase,120000);
+// MỘT bộ đếm giây duy nhất: cập nhật giờ + lịch trình tự động, không đè nhau
+var secs=0;
+setInterval(function(){tick();secs++;
+if(secs%300===0)peekPhrase();      // mỗi 5 phút: hiện + đọc 1 câu (~10s)
+else if(secs%60===0)peekMonth();   // mỗi 1 phút: nháy lịch 5s
+},1000);
 </script>
+<style>/* nhẹ hơn: ô hôm nay để khung đỏ tĩnh, bỏ nhấp nháy */
+.c.today{animation:none}.c.today::after{display:none}</style>
 <script>
 /* Tương thích iPad/iPhone cũ (iOS 12): flexbox 'gap' chưa hỗ trợ -> chuyển thành lề.
    Chỉ chạy khi trình duyệt KHÔNG hỗ trợ flex-gap; máy mới không bị ảnh hưởng. */
