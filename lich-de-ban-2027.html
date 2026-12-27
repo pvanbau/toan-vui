@@ -1419,8 +1419,12 @@ g('cv-start').innerHTML=THU[new Date(y,0,1).getDay()]+'<br>01.01.'+y;}
 var state='clock',hideTimer=null,busy=false,spoke=false;
 function show(v){state=v;['clock','cover','month','phrase'].forEach(function(n){document.getElementById('v-'+n).classList.toggle('on',n===v);});}
 function toClock(){busy=false;clearTimeout(hideTimer);try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}show('clock');}
-function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u);}catch(e){}}
-function unlockVoice(){if(spoke)return;spoke=true;try{if(window.speechSynthesis){var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
+function enVoice(){try{var vs=speechSynthesis.getVoices()||[];return vs.filter(function(v){return /^en[-_]/i.test(v.lang);})[0]||null;}catch(e){return null;}}
+function say(t,vol){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();try{speechSynthesis.resume();}catch(e){}
+var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.9;if(vol!=null)u.volume=vol;var v=enVoice();if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function speak(t){say(t);}
+// Lần chạm ĐẦU TIÊN: đọc "OK" để mở loa (iOS bắt buộc có cú chạm mới cho phát tiếng)
+function unlockVoice(){if(spoke)return;spoke=true;say('OK',1);}
 function nextPhrase(){var st={};try{st=JSON.parse(localStorage.getItem('ldb-phrases')||'{}');}catch(e){}
 if(!st.o||st.o.length!==PHRASES.length||st.i>=st.o.length){st={o:PHRASES.map(function(_,i){return i;}),i:0};for(var k=st.o.length-1;k>0;k--){var j=INT(Math.random()*(k+1)),t=st.o[k];st.o[k]=st.o[j];st.o[j]=t;}}
 var idx=st.o[st.i],n=st.i+1;st.i++;try{localStorage.setItem('ldb-phrases',JSON.stringify(st));}catch(e){}return [PHRASES[idx],n];}
@@ -1440,6 +1444,7 @@ function tap(){unlockVoice();if(state==='clock'){busy=true;clearTimeout(hideTime
 function fit(){document.documentElement.style.setProperty('--z',Math.min(window.innerWidth/1123,window.innerHeight/794));}
 
 fit();window.addEventListener('resize',fit);tick();buildMonth();
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();};}}catch(e){}
 document.getElementById('stage').addEventListener('click',tap);
 // MỘT bộ đếm giây duy nhất: cập nhật giờ + mỗi phút đúng giây 45 thì chạy chu kỳ
 var lastTrig=-1;
